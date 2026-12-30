@@ -1,5 +1,9 @@
 package sophisticated.building.neoforge;
 
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import sophisticated.building.config.ServerConfigEditor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
@@ -26,6 +30,7 @@ public class SophisticatedBuildingNeoForge {
 
         modEventBus.addListener(SophisticatedBuildingNeoForge::registerCapabilities);
         modEventBus.addListener(NeoForgeNetworking::setupPackets);
+        modEventBus.addListener(SophisticatedBuildingNeoForge::onConfigReload);
 
         NeoForgePlatformHelper.registerDeferredRegisters(modEventBus);
         NeoForgeAttachments.register(modEventBus);
@@ -52,5 +57,13 @@ public class SophisticatedBuildingNeoForge {
             return null;
         }, SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_ITEM.get(),
                 SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get());
+    }
+
+    /** A config file was edited while running: NeoForge has re-read it, the players still have the old values. */
+    private static void onConfigReload(ModConfigEvent.Reloading event) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && event.getConfig().getType() != ModConfig.Type.CLIENT) {
+            server.execute(() -> ServerConfigEditor.onChanged(server));
+        }
     }
 }

@@ -1,6 +1,12 @@
 package sophisticated.building.neoforge.platform;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.network.ConfigSync;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.payload.ConfigFilePayload;
+import sophisticated.building.neoforge.NeoForgeNetworking.ServerConfigPayload;
 import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
 import sophisticated.building.config.ConfigValue;
@@ -25,6 +31,20 @@ public final class NeoForgeConfigHelper implements IConfigHelper {
     @Override
     public void save(Object spec) {
         ((ModConfigSpec) spec).save();
+    }
+
+    /** NeoForge sends the server config only at login, so a change while running is sent by the mod. */
+    @Override
+    public void syncServerConfig(MinecraftServer server) {
+        for (ConfigFilePayload file : ConfigSync.INSTANCE.syncConfigs()) {
+            if (!file.fileName().equals(ServerConfigPayload.FILE_NAME)) continue;
+            ServerConfigPayload payload = new ServerConfigPayload(file.contents());
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (player.connection.isConnected(ServerConfigPayload.ID)) {
+                    PacketDistributor.PLAYER.with(player).send(payload);
+                }
+            }
+        }
     }
 
     private record Builder(ModConfigSpec.Builder builder) implements IConfigBuilder {

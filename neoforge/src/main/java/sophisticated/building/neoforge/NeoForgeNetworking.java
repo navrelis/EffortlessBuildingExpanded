@@ -1,11 +1,13 @@
 package sophisticated.building.neoforge;
 
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.PlayPayloadContext;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.ConfigSync;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent;
 import net.neoforged.neoforge.network.handling.IPlayPayloadHandler;
 import net.neoforged.neoforge.network.registration.IPayloadRegistrar;
@@ -41,6 +43,31 @@ public final class NeoForgeNetworking {
 			if (find(PacketHandler.SERVERBOUND, clientbound.id()).isEmpty()) {
 				registerToClient(registrar, clientbound);
 			}
+		}
+
+		// Optional: a client without it just keeps the values from its login
+		event.registrar(SophisticatedBuilding.MODID).optional().play(ServerConfigPayload.ID, ServerConfigPayload::new,
+				handlers -> handlers.client((payload, context) -> context.workHandler().execute(
+						() -> ConfigSync.INSTANCE.receiveSyncedConfig(payload.toml(), ServerConfigPayload.FILE_NAME))));
+	}
+
+	/** The server config file, after it changed while the game runs; NeoForge only sends it at login. */
+	public record ServerConfigPayload(byte[] toml) implements CustomPacketPayload {
+		public static final String FILE_NAME = SophisticatedBuilding.MODID + "-server.toml";
+		public static final ResourceLocation ID = SophisticatedBuilding.asResource("server_config");
+
+		private ServerConfigPayload(FriendlyByteBuf buf) {
+			this(buf.readByteArray());
+		}
+
+		@Override
+		public void write(FriendlyByteBuf buf) {
+			buf.writeByteArray(toml);
+		}
+
+		@Override
+		public ResourceLocation id() {
+			return ID;
 		}
 	}
 

@@ -1,5 +1,6 @@
 package sophisticated.building.network.message;
 
+import sophisticated.building.ServerConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -32,7 +33,8 @@ public record ModifierSettingsPacket(CompoundTag modifiersTag) implements Custom
 	public ModifierSettingsPacket(Player player) {
 		//Sanitized: older player data may hold more than the server allows now
 		this(player != null ? ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(DATA_KEY),
-				AttachmentHandler.getMaxBlocksPerAxis(player, false), AttachmentHandler.getMaxMirrorRadius(player, false)) : new CompoundTag());
+				AttachmentHandler.getMaxBlocksPerAxis(player, false), AttachmentHandler.getMaxMirrorRadius(player, false),
+				ServerConfig.validation.maxModifiers.get()) : new CompoundTag());
 	}
 
 	@Override
@@ -46,7 +48,8 @@ public record ModifierSettingsPacket(CompoundTag modifiersTag) implements Custom
 				//Stored capped to the player's limits (arrays within the blocks per axis, mirrors within the radius), as the
 				//client builds with them; the server's request checks rely on these settings
 				CompoundTag capped = ModifierLimits.sanitize(packet.modifiersTag(), AttachmentHandler.getMaxBlocksPerAxis(player, false),
-						AttachmentHandler.getMaxMirrorRadius(player, false));
+						AttachmentHandler.getMaxMirrorRadius(player, false),
+						ServerConfig.validation.maxModifiers.get());
 				Services.PLATFORM.getPersistentData(player).put(DATA_KEY, capped);
 				//The client builds its previews with these: it gets the capped settings back, or its build requests would not match
 				if (!capped.equals(packet.modifiersTag())) Services.NETWORK.sendToPlayer(player, new ModifierSettingsPacket(capped));

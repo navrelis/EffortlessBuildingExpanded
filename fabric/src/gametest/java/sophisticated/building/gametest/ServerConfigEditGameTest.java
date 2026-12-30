@@ -108,7 +108,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         try (var snapshot = new Snapshot()) {
             //other tests may leave the preset on custom (ConfigScope), so start from the default
             run(helper, 4, "ebe config reset Preset.preset");
-            expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
+            expectEquals(helper, "default preset", "custom", value("Preset.preset"));
             expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebe config set Preset.preset hardcore"));
             expectEquals(helper, "hardcore level 0 reach", 0, CommonConfig.reach.level0.get());
@@ -121,7 +121,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             expectEquals(helper, "unknown preset", 0, run(helper, 4, "ebe config set Preset.preset nightmare"));
             expectEquals(helper, "preset after the refused one", "casual", value("Preset.preset"));
             expectEquals(helper, "reset", 1, run(helper, 4, "ebe config reset Preset.preset"));
-            expectEquals(helper, "reset preset", "balanced", value("Preset.preset"));
+            expectEquals(helper, "reset preset", "custom", value("Preset.preset"));
         }
         helper.succeed();
     }

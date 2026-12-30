@@ -66,6 +66,12 @@ public final class ForgeNetworking {
 			return;
 		}
 		ResourceLocation id = buf.readResourceLocation();
+		if (!context.isServerSide() && ServerConfigData.ID.equals(id)) {
+			byte[] toml = buf.readByteArray();
+			context.enqueueWork(() -> SophisticatedBuildingForgeClient.applyServerConfig(toml));
+			context.setPacketHandled(true);
+			return;
+		}
 		PacketHandler.Payload<?> payload = (context.isServerSide() ? SERVERBOUND : CLIENTBOUND).get(id);
 		if (payload == null) {
 			SophisticatedBuilding.logger.error("Received unknown payload {} on channel {}", id, event.getChannel());
@@ -89,5 +95,20 @@ public final class ForgeNetworking {
 				}
 			}
 		});
+	}
+
+	/** The server config file, after it changed while the game runs; Forge only sends it at login. */
+	public record ServerConfigData(byte[] toml) implements CustomPacketPayload {
+		static final ResourceLocation ID = SophisticatedBuilding.asResource("server_config");
+
+		@Override
+		public void write(FriendlyByteBuf buf) {
+			buf.writeByteArray(toml);
+		}
+
+		@Override
+		public ResourceLocation id() {
+			return ID;
+		}
 	}
 }
