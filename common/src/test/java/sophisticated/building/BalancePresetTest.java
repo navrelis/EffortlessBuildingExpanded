@@ -74,13 +74,13 @@ class BalancePresetTest {
     }
 
     @Test
-    void byNameIsCaseInsensitiveAndFallsBackToBalanced() {
+    void byNameIsCaseInsensitiveAndFallsBackToCustom() {
         assertEquals(BalancePreset.CASUAL, BalancePreset.byName("casual"));
         assertEquals(BalancePreset.HARDCORE, BalancePreset.byName("HardCore"));
         assertEquals(BalancePreset.CUSTOM, BalancePreset.byName("custom"));
-        assertEquals(BalancePreset.BALANCED, BalancePreset.byName("nightmare"));
-        assertEquals(BalancePreset.BALANCED, BalancePreset.byName(null));
-        assertEquals(BalancePreset.byName(BalancePreset.DEFAULT_NAME), BalancePreset.BALANCED);
+        assertEquals(BalancePreset.CUSTOM, BalancePreset.byName("nightmare"));
+        assertEquals(BalancePreset.CUSTOM, BalancePreset.byName(null));
+        assertEquals(BalancePreset.CUSTOM, BalancePreset.byName(BalancePreset.DEFAULT_NAME));
         for (BalancePreset preset : BalancePreset.values()) {
             assertEquals(preset, BalancePreset.byName(preset.id()));
         }
