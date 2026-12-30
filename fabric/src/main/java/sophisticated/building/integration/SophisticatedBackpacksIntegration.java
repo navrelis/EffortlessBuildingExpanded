@@ -8,7 +8,7 @@ public class SophisticatedBackpacksIntegration {
     private SophisticatedBackpacksIntegration() {
     }
 
-    public static Item createBuildingUpgrade(int tier, int maxBlocks) {
-        return new BuildingUpgradeItem(tier, maxBlocks);
+    public static Item createBuildingUpgrade(int tier) {
+        return new BuildingUpgradeItem(tier);
     }
 }

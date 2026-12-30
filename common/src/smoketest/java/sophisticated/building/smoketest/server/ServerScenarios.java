@@ -1,5 +1,6 @@
 package sophisticated.building.smoketest.server;
 
+import sophisticated.building.CommonConfig;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -460,6 +461,39 @@ public final class ServerScenarios {
                             + " blocks from a backpack with 64 stone");
                 })
                 .thenExecute(() -> cleanup(player))
+                .thenSucceed();
+    }
+
+    public static void sb_tier_config(GameTestHelper helper) {
+        if (standalone(helper, "sb.tier_config")) return;
+        SmokeBackpacks backpacks = backpacks(helper);
+        ServerPlayer player = player(helper);
+        var option = CommonConfig.buildingUpgrades.tier1;
+        option.set(20);
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 1));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, List.of(new ItemStack(Items.STONE, 64)));
+        player.getInventory().setItem(1, backpack);
+        List<BlockPos> floor = new ArrayList<>();
+        for (int x = 0; x < 6; x++) {
+            for (int z = 0; z < 6; z++) {
+                floor.add(helper.absolutePos(new BlockPos(1 + x, 1, 1 + z)));
+            }
+        }
+        sendPlace(player, placeSet(floor, Blocks.STONE.defaultBlockState()));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> assertTrue(countBlocks(helper, floor, Blocks.STONE) >= 20, "waiting for the floor"))
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    expectEquals(helper, "blocks placed of a 36 block floor (tier 1 set to 20)", 20, countBlocks(helper, floor, Blocks.STONE));
+                    expectEquals(helper, "stone in the backpack", 64 - 20, backpacks.count(backpack, Items.STONE));
+                    expectEquals(helper, "stone held", 1, count(player.getInventory(), Items.STONE));
+                    DETAILS.put("sb.tier_config", "BuildingUpgrades.maxBlocksTier1 = 20 capped a 36 block floor at 20 blocks");
+                })
+                .thenExecute(() -> {
+                    option.set(option.getDefault());
+                    cleanup(player);
+                })
                 .thenSucceed();
     }
 

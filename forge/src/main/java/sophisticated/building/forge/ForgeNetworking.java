@@ -1,5 +1,6 @@
 package sophisticated.building.forge;
 
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -45,6 +46,11 @@ public final class ForgeNetworking {
 				.decoder(Message::read)
 				.consumerMainThread(ForgeNetworking::handle)
 				.add();
+		CHANNEL.messageBuilder(ServerConfigData.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+				.encoder((data, buf) -> buf.writeByteArray(data.toml()))
+				.decoder(buf -> new ServerConfigData(buf.readByteArray()))
+				.consumerMainThread((data, context) -> SophisticatedBuildingForgeClient.applyServerConfig(data.toml()))
+				.add();
 	}
 
 	private static Optional<PacketHandler.Payload<?>> find(Iterable<PacketHandler.Payload<?>> payloads, ResourceLocation id) {
@@ -79,6 +85,10 @@ public final class ForgeNetworking {
 	@SuppressWarnings("unchecked")
 	private static <T extends ModPayload> void accept(PacketHandler.Payload<T> payload, ModPayload packet, Player player) {
 		payload.handler().accept((T) packet, player);
+	}
+
+	/** The server config file, after it changed while the game runs; Forge only sends it at login. */
+	public record ServerConfigData(byte[] toml) {
 	}
 
 	/** One payload on the wire: its id, then its body. */

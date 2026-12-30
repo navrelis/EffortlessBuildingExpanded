@@ -10,6 +10,7 @@ import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.TranslationHelper;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeSlotChangeResult;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeItemBase;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeType;
+import sophisticated.building.CommonConfig;
 import sophisticated.building.SophisticatedBuilding;
 
 import javax.annotation.Nullable;
@@ -19,29 +20,21 @@ import java.util.Set;
 /**
  * Building Upgrade item that can be placed in a backpack's upgrade slot (Sophisticated Core 1.19-0.4.10 API).
  * Each tier allows placing more blocks at once when using effortless building.
- *
- * Tier 1: 32 blocks max
- * Tier 2: 64 blocks max
- * Tier 3: 128 blocks max
- * Tier 4: 256 blocks max
- * Omega: 2048 blocks max
+ * The block limits are CommonConfig.buildingUpgrades.
  */
 public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper> {
 
     public static final UpgradeType<BuildingUpgradeWrapper> TYPE = new UpgradeType<>(BuildingUpgradeWrapper::new);
 
     private final int tier;
-    private final int maxBlocks;
 
     /**
      * Creates a new Building Upgrade item.
      * @param tier The upgrade tier (1-4, or 5 for omega)
-     * @param maxBlocks Maximum blocks that can be placed at once with this upgrade
      */
-    public BuildingUpgradeItem(int tier, int maxBlocks) {
+    public BuildingUpgradeItem(int tier) {
         super(SophisticatedBuilding.CREATIVE_TAB);
         this.tier = tier;
-        this.maxBlocks = maxBlocks;
     }
 
     public int getTier() {
@@ -49,7 +42,7 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     }
 
     public int getMaxBlocks() {
-        return maxBlocks;
+        return CommonConfig.buildingUpgrades.tier(tier).get();
     }
 
     @Override
@@ -59,7 +52,8 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.tooltip", maxBlocks)
+        tooltip.add(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.tooltip",
+                CommonConfig.clientValue(CommonConfig.buildingUpgrades.tier(tier)))
                 .withStyle(ChatFormatting.GRAY));
         if (tier == 5) { // Omega tier
             tooltip.add(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.omega_tooltip")
