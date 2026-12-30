@@ -1,5 +1,13 @@
 package sophisticated.building.forge.platform;
 
+import com.electronwill.nightconfig.toml.TomlFormat;
+import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.network.PacketDistributor;
+import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.forge.ForgeNetworking;
+import java.nio.charset.StandardCharsets;
 import net.minecraftforge.common.ForgeConfigSpec;
 import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
@@ -26,6 +34,15 @@ public final class ForgeConfigHelper implements IConfigHelper {
     @Override
     public void save(Object spec) {
         ((ForgeConfigSpec) spec).save();
+    }
+
+    /** Forge sends the server config only at login, so a change while running is sent by the mod. */
+    @Override
+    public void syncServerConfig(MinecraftServer server) {
+        ModConfig config = ConfigTracker.INSTANCE.fileMap().get(SophisticatedBuilding.MODID + "-server.toml");
+        if (config == null || config.getConfigData() == null) return;
+        String toml = TomlFormat.instance().createWriter().writeToString(config.getConfigData());
+        ForgeNetworking.channel().send(new ForgeNetworking.ServerConfigData(toml.getBytes(StandardCharsets.UTF_8)), PacketDistributor.ALL.noArg());
     }
 
     private record Builder(ForgeConfigSpec.Builder builder) implements IConfigBuilder {

@@ -293,7 +293,7 @@ public class HostilePacketGameTest {
 
             CompoundTag stored = Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY);
             ListTag storedList = stored.getListOrEmpty(ModifierLimits.LIST_KEY);
-            expectTrue(helper, storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + " modifiers");
+            expectTrue(helper, storedList.size() <= ServerConfig.validation.maxModifiers.get(), "stored " + storedList.size() + " modifiers");
             for (int i = 0; i < storedList.size(); i++) {
                 expectFalse(helper, storedList.getCompoundOrEmpty(i).contains("junk"), "unknown key kept");
                 expectFalse(helper, storedList.getCompoundOrEmpty(i).contains("offset"), "malformed offset kept");

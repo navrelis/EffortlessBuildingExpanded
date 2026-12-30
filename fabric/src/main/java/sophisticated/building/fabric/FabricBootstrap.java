@@ -20,10 +20,10 @@ public final class FabricBootstrap {
     public static void initializeCommon() {
         LOGGER.info("Initializing Effortless Building Expanded for Fabric");
         ModConfigs.loadCommonAndServer();
-        // Re-read so edits to the server config between singleplayer worlds take effect. Migrated right after, before any
+        // Re-read so edits to the config files between singleplayer worlds take effect. Migrated right after, before any
         // player joins: the join sends the config to the client, which in singleplayer shares these static values.
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-            ModConfigs.loadServer();
+            ModConfigs.loadCommonAndServer();
             ConfigMigration.run();
         });
         SophisticatedBuilding.init();
