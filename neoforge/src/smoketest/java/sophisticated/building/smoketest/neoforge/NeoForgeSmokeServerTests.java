@@ -101,4 +101,8 @@ public final class NeoForgeSmokeServerTests {
     public static void sb_worn_backpack(GameTestHelper helper) {
         ServerScenarios.sb_worn_backpack(helper);
     }
+    @GameTest(template = "smoketest_empty", batch = "smoke_config", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
+    public static void sb_tier_config(GameTestHelper helper) {
+        ServerScenarios.sb_tier_config(helper);
+    }
 }

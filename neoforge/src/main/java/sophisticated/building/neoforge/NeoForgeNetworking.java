@@ -1,7 +1,10 @@
 package sophisticated.building.neoforge;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.ConfigSync;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
@@ -39,6 +42,10 @@ public final class NeoForgeNetworking {
 				registerToClient(registrar, clientbound);
 			}
 		}
+
+		// Optional: a client without it just keeps the values from its login
+		event.registrar(SophisticatedBuilding.MODID).optional().playToClient(ServerConfigPayload.TYPE, ServerConfigPayload.CODEC,
+				(payload, context) -> ConfigSync.receiveSyncedConfig(payload.toml(), ServerConfigPayload.FILE_NAME));
 	}
 
 	private static Optional<PacketHandler.Payload<?>> find(Iterable<PacketHandler.Payload<?>> payloads, CustomPacketPayload.Type<?> type) {
@@ -72,5 +79,17 @@ public final class NeoForgeNetworking {
 					}
 					return null;
 				});
+	}
+	/** The server config file, after it changed while the game runs; NeoForge only sends it at login. */
+	public record ServerConfigPayload(byte[] toml) implements CustomPacketPayload {
+		public static final String FILE_NAME = SophisticatedBuilding.MODID + "-server.toml";
+		public static final Type<ServerConfigPayload> TYPE = new Type<>(SophisticatedBuilding.asResource("server_config"));
+		private static final StreamCodec<RegistryFriendlyByteBuf, ServerConfigPayload> CODEC =
+				StreamCodec.of((buf, payload) -> buf.writeByteArray(payload.toml()), buf -> new ServerConfigPayload(buf.readByteArray()));
+
+		@Override
+		public Type<ServerConfigPayload> type() {
+			return TYPE;
+		}
 	}
 }
