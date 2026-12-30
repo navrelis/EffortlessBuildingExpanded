@@ -1,11 +1,13 @@
 package sophisticated.building.neoforge;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.MinecraftServer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -13,11 +15,13 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.transfer.item.ItemAccessItemHandler;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.CommonConfig;
 import sophisticated.building.LegacyIds;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.config.ServerConfigEditor;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.neoforge.platform.NeoForgePlatformHelper;
 
@@ -30,6 +34,7 @@ public class SophisticatedBuildingNeoForge {
 
         modEventBus.addListener(SophisticatedBuildingNeoForge::registerCapabilities);
         modEventBus.addListener(NeoForgeNetworking::setupPackets);
+        modEventBus.addListener(SophisticatedBuildingNeoForge::onConfigReload);
 
         NeoForgePlatformHelper.registerDeferredRegisters(modEventBus);
         NeoForgeAttachments.register(modEventBus);
@@ -56,5 +61,13 @@ public class SophisticatedBuildingNeoForge {
             return null;
         }, SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_ITEM.get(),
                 SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get());
+    }
+
+    /** A config file was edited while running: NeoForge has re-read it, the players still have the old values. */
+    private static void onConfigReload(ModConfigEvent.Reloading event) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && event.getConfig().getType() != ModConfig.Type.CLIENT) {
+            server.execute(() -> ServerConfigEditor.onChanged(server));
+        }
     }
 }
