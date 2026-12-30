@@ -1,5 +1,6 @@
 package sophisticated.building.item.upgrade;
 
+import sophisticated.building.CommonConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -19,12 +20,7 @@ import java.util.function.Consumer;
 /**
  * Building Upgrade item that can be placed in a backpack's upgrade slot.
  * Each tier allows placing more blocks at once when using effortless building.
- * 
- * Tier 1: 32 blocks max
- * Tier 2: 64 blocks max
- * Tier 3: 128 blocks max
- * Tier 4: 256 blocks max
- * Omega: 2048 blocks max
+ * The block limits are CommonConfig.buildingUpgrades.
  */
 public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper> {
     
@@ -48,18 +44,15 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     };
     
     private final int tier;
-    private final int maxBlocks;
     
     /**
      * Creates a new Building Upgrade item.
      * @param properties Item properties carrying the registry id of the item
      * @param tier The upgrade tier (1-4, or 5 for omega)
-     * @param maxBlocks Maximum blocks that can be placed at once with this upgrade
      */
-    public BuildingUpgradeItem(Item.Properties properties, int tier, int maxBlocks) {
+    public BuildingUpgradeItem(Item.Properties properties, int tier) {
         super(LIMIT_CONFIG, properties);
         this.tier = tier;
-        this.maxBlocks = maxBlocks;
     }
     
     public int getTier() {
@@ -67,7 +60,7 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     }
     
     public int getMaxBlocks() {
-        return maxBlocks;
+        return CommonConfig.buildingUpgrades.tier(tier).get();
     }
     
     @Override
@@ -105,7 +98,8 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.tooltip", maxBlocks)
+        tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.tooltip",
+                CommonConfig.clientValue(CommonConfig.buildingUpgrades.tier(tier)))
                 .withStyle(ChatFormatting.GRAY));
         if (tier == 5) { // Omega tier
             tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.omega_tooltip")

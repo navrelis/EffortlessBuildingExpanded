@@ -49,11 +49,12 @@ public class ServerConfig {
             builder.push("Preset");
 
             preset = builder
-                    .comment("Balance preset: casual, balanced, hardcore or custom. A preset sets the power level limits of the common config",
-                            "(reach, blocks per operation, blocks per axis, mirror radius) and the survival values: tool wear, hunger, minimum food and",
-                            "survival replace. With custom every single option counts instead; changing one of them with /ebe config or the",
-                            "Server Settings screen switches to custom and keeps the values you saw.",
-                            "casual: every level has the limits of level 3, light wear and hunger. balanced: the defaults, level 0 builds a 16 x 16 wall.",
+                    .comment("Balance preset: custom (default), casual, balanced or hardcore. With custom every option of the config files counts.",
+                            "Any other preset OVERRIDES the power level limits of the common config (reach, blocks per operation, blocks per axis,",
+                            "mirror radius) and the survival values here (tool wear, hunger, minimum food, survival replace, BreakPacing): editing",
+                            "those values then does nothing. Changing one with /ebe config or the Server Settings screen switches to custom and keeps",
+                            "the values you saw.",
+                            "casual: every level has the limits of level 3, light wear and hunger. balanced: the values the options have by default.",
                             "hardcore: the limits of 6.0 (level 0 has vanilla reach and 8 blocks per axis), heavy wear and hunger, no survival replace.")
                     .defineChoice("preset", BalancePreset.DEFAULT_NAME, Arrays.stream(BalancePreset.values()).map(BalancePreset::id).toList());
 
@@ -71,6 +72,7 @@ public class ServerConfig {
         public final ConfigValue<List<String>> whitelist;
         public final ConfigValue<Integer> maxBlocksPlacedAtOnce;
         public final ConfigValue<Integer> maxRequestsPerSecond;
+        public final ConfigValue<Integer> maxModifiers;
 
         public Validation(IConfigBuilder builder) {
             builder.push("Validation");
@@ -96,6 +98,10 @@ public class ServerConfig {
                     .comment("Maximum number of build, break, undo and redo requests one player may send per second. More are dropped.",
                             "Normal building sends a handful per second; this only stops modified clients from flooding the server.")
                     .defineInRange("maxRequestsPerSecond", 30, 1, 1000);
+
+            maxModifiers = builder
+                    .comment("Maximum number of build modifiers (mirror, array, radial mirror) one player may have. Further ones are ignored.")
+                    .defineInRange("maxModifiers", 8, 0, 64);
 
             builder.pop();
         }
