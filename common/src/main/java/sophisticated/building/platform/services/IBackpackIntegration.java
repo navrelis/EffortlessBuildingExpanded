@@ -23,7 +23,7 @@ public interface IBackpackIntegration {
     /** The Building Upgrade item for one tier, or null to register the plain placeholder item. {@code properties}
      * carry the registry id of the item. */
     @Nullable
-    default Item createBuildingUpgrade(Item.Properties properties, int tier, int maxBlocks) {
+    default Item createBuildingUpgrade(Item.Properties properties, int tier) {
         return null;
     }
 
