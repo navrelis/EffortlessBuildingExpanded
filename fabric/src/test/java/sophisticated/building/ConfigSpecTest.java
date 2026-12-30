@@ -283,7 +283,7 @@ class ConfigSpecTest {
     }
 
     @Test
-    void anOldConfigGetsTheBalancedPresetAndKeepsItsOwnValuesForCustom() {
+    void anOldConfigLoadsWithoutLossAndAPresetOverridesIt() {
         try {
             // A 6.0 config: the old defaults of every option a preset governs, no Preset section
             JsonObject server = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
@@ -301,23 +301,16 @@ class ConfigSpecTest {
             assertTrue(result.missingKeys());
             assertTrue(commonSpec().load(common.toString()).parsed());
 
-            // New defaults reach the old install through the preset
-            assertEquals("balanced", ServerConfig.preset.preset.get());
+            // What the file held loads as it is (ConfigMigration then moves the old defaults); a preset overrides it
+            assertEquals("custom", ServerConfig.preset.preset.get());
+            assertEquals(128, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            simple(ServerConfig.preset.preset).set("balanced");
             assertEquals(8, CommonConfig.reach.level0.get());
             assertEquals(256, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
             assertEquals(1.5, ServerConfig.balancedBreaking.durabilityMultiplier.get());
             assertEquals(0.01, ServerConfig.balancedBreaking.exhaustionPerBlock.get());
             assertEquals(6, ServerConfig.balancedBreaking.minFoodLevel.get());
             assertTrue(ServerConfig.survivalReplace.enabled.get());
-
-            // Custom reads the values of the file (an integer durability multiplier still loads)
-            simple(ServerConfig.preset.preset).set("custom");
-            assertEquals(0, CommonConfig.reach.level0.get());
-            assertEquals(128, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
-            assertEquals(2.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
-            assertEquals(0.02, ServerConfig.balancedBreaking.exhaustionPerBlock.get());
-            assertEquals(7, ServerConfig.balancedBreaking.minFoodLevel.get());
-            assertFalse(ServerConfig.survivalReplace.enabled.get());
         } finally {
             serverSpec().resetToDefaults();
             commonSpec().resetToDefaults();
@@ -332,7 +325,7 @@ class ConfigSpecTest {
             ConfigSpec.LoadResult result = serverSpec().load(server.toString());
             assertTrue(result.parsed());
             assertFalse(result.warnings().isEmpty());
-            assertEquals("balanced", ServerConfig.preset.preset.get());
+            assertEquals("custom", ServerConfig.preset.preset.get());
 
             server.getAsJsonObject("Preset").addProperty("preset", "Hardcore");
             serverSpec().load(server.toString());

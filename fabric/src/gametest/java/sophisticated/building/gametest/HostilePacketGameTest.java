@@ -293,7 +293,7 @@ public class HostilePacketGameTest implements FabricGameTest {
 
             CompoundTag stored = Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY);
             ListTag storedList = stored.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND);
-            GameTestSupport.assertTrue(storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + " modifiers");
+            GameTestSupport.assertTrue(storedList.size() <= ServerConfig.validation.maxModifiers.get(), "stored " + storedList.size() + " modifiers");
             for (int i = 0; i < storedList.size(); i++) {
                 GameTestSupport.assertFalse(storedList.getCompound(i).contains("junk"), "unknown key kept");
                 GameTestSupport.assertFalse(storedList.getCompound(i).contains("offset"), "malformed offset kept");

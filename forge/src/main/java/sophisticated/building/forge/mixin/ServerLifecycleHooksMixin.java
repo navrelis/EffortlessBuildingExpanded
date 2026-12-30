@@ -1,5 +1,6 @@
 package sophisticated.building.forge.mixin;
 
+import sophisticated.building.forge.ForgeConfigFiles;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.fmllegacy.server.ServerLifecycleHooks;
@@ -19,5 +20,6 @@ abstract class ServerLifecycleHooksMixin {
     @Inject(method = "handleServerAboutToStart", at = @At("HEAD"))
     private static void effortlessbuildingexpanded$copyLegacyServerConfig(MinecraftServer server, CallbackInfoReturnable<Boolean> cir) {
         LegacyIds.copyConfigs(server.getWorldPath(LevelResource.ROOT).resolve("serverconfig"), ".toml");
+        ForgeConfigFiles.setAsideBroken(server.getWorldPath(LevelResource.ROOT).resolve("serverconfig"));
     }
 }

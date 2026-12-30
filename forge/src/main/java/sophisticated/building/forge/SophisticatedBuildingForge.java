@@ -1,5 +1,9 @@
 package sophisticated.building.forge;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fmllegacy.server.ServerLifecycleHooks;
+import sophisticated.building.config.ServerConfigEditor;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -32,11 +36,14 @@ public class SophisticatedBuildingForge {
 
         ForgePlatformHelper.registerDeferredRegisters(modEventBus);
         ForgeNetworking.setupPackets();
+        modEventBus.addListener(SophisticatedBuildingForge::onConfigReload);
 
         // Register config (the SERVER config is per world; Forge syncs it to the clients). Up to 5.2.0 the files were
         // sophisticatedbuilding-<type>.toml; the per-world server config is copied by ServerLifecycleHooksMixin
         LegacyIds.copyConfigs(FMLPaths.CONFIGDIR.get(), ".toml");
         LegacyIds.copyConfigs(FMLPaths.GAMEDIR.get().resolve("defaultconfigs"), ".toml");
+        ForgeConfigFiles.setAsideBroken(FMLPaths.CONFIGDIR.get());
+        ForgeConfigFiles.setAsideBroken(FMLPaths.GAMEDIR.get().resolve("defaultconfigs"));
         ModLoadingContext context = ModLoadingContext.get();
         context.registerConfig(ModConfig.Type.COMMON, (ForgeConfigSpec) CommonConfig.spec);
         context.registerConfig(ModConfig.Type.SERVER, (ForgeConfigSpec) ServerConfig.spec);
@@ -46,4 +53,11 @@ public class SophisticatedBuildingForge {
         }
     }
 
+    /** A config file was edited while running: Forge has re-read it, the players still have the old values. */
+    private static void onConfigReload(ModConfigEvent.Reloading event) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && event.getConfig().getType() != ModConfig.Type.CLIENT) {
+            server.execute(() -> ServerConfigEditor.onChanged(server));
+        }
+    }
 }
