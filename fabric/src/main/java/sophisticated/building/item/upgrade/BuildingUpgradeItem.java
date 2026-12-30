@@ -1,5 +1,6 @@
 package sophisticated.building.item.upgrade;
 
+import sophisticated.building.CommonConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -19,11 +20,9 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     public static final UpgradeType<BuildingUpgradeWrapper> TYPE = new UpgradeType<>(BuildingUpgradeWrapper::new);
 
     private final int tier;
-    private final int maxBlocks;
 
-    public BuildingUpgradeItem(int tier, int maxBlocks) {
+    public BuildingUpgradeItem(int tier) {
         this.tier = tier;
-        this.maxBlocks = maxBlocks;
     }
 
     public int getTier() {
@@ -31,7 +30,7 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     }
 
     public int getMaxBlocks() {
-        return maxBlocks;
+        return CommonConfig.buildingUpgrades.tier(tier).get();
     }
 
     @Override
@@ -41,7 +40,8 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.tooltip", maxBlocks)
+        tooltip.add(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.tooltip",
+                CommonConfig.clientValue(CommonConfig.buildingUpgrades.tier(tier)))
                 .withStyle(ChatFormatting.GRAY));
         if (tier == 5) {
             tooltip.add(Component.translatable("item.effortlessbuildingexpanded.building_upgrade.omega_tooltip")
