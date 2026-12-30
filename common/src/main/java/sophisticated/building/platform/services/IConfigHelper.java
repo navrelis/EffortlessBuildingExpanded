@@ -18,8 +18,8 @@ public interface IConfigHelper {
     void save(Object spec);
 
     /**
-     * After the server config changed in game: sends it to every player where the loader does not do that itself (Fabric; NeoForge
-     * and Forge sync the server config when the saved file reloads).
+     * After the server config changed in game: sends it to every player where the loader does not do that itself (Fabric,
+     * Forge; NeoForge syncs the server config when the saved file reloads).
      */
     default void syncServerConfig(net.minecraft.server.MinecraftServer server) {
     }
