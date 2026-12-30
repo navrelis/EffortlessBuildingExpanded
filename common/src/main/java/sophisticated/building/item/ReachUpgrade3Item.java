@@ -68,7 +68,7 @@ public class ReachUpgrade3Item extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.reach_upgrade.tooltip", CommonConfig.reach.level3.get()));
+		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.reach_upgrade.tooltip", CommonConfig.clientValue(CommonConfig.reach.level3)));
 		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.reach_upgrade.tooltip.previous"));
 	}
 

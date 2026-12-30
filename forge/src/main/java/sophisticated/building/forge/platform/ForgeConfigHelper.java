@@ -1,5 +1,11 @@
 package sophisticated.building.forge.platform;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.network.PacketDistributor;
+import org.apache.commons.lang3.tuple.Pair;
+import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.forge.ForgeNetworking;
 import net.minecraftforge.common.ForgeConfigSpec;
 import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
@@ -26,6 +32,17 @@ public final class ForgeConfigHelper implements IConfigHelper {
     @Override
     public void save(Object spec) {
         ((ForgeConfigSpec) spec).save();
+    }
+
+    /** Forge sends the server config only at login, so a change while running is sent by the mod. */
+    @Override
+    public void syncServerConfig(MinecraftServer server) {
+        String name = SophisticatedBuilding.MODID + "-server.toml";
+        // The login sync's data: every server config file as it is on disk
+        ConfigTracker.INSTANCE.syncConfigs(false).stream()
+                .map(Pair::getRight)
+                .filter(data -> data.getFileName().equals(name))
+                .forEach(data -> ForgeNetworking.channel().send(PacketDistributor.ALL.noArg(), new ForgeNetworking.ServerConfigData(data.getBytes())));
     }
 
     private static final class Builder implements IConfigBuilder {

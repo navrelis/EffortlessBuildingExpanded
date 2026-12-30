@@ -54,8 +54,8 @@ class ModifierLimitsTest {
 	void sanitizeKeepsAtMostEightModifiers() {
 		CompoundTag[] many = new CompoundTag[1000];
 		for (int i = 0; i < many.length; i++) many[i] = mirror("Mirror", 5);
-		CompoundTag tag = ModifierLimits.sanitize(modifiers(many), 8, 16);
-		assertEquals(ModifierLimits.MAX_MODIFIERS, tag.getList(ModifierLimits.LIST_KEY, 10).size());
+		CompoundTag tag = ModifierLimits.sanitize(modifiers(many), 8, 16, 8);
+		assertEquals(8, tag.getList(ModifierLimits.LIST_KEY, 10).size());
 	}
 
 	@Test
@@ -65,7 +65,7 @@ class ModifierLimitsTest {
 		CompoundTag unknown = mirror("Evil", 5);
 		CompoundTag top = modifiers(unknown, mirror);
 		top.putString("extra", "y");
-		CompoundTag tag = ModifierLimits.sanitize(top, 8, 16);
+		CompoundTag tag = ModifierLimits.sanitize(top, 8, 16, 8);
 		ListTag list = tag.getList(ModifierLimits.LIST_KEY, 10);
 		assertEquals(1, list.size());
 		assertEquals("Mirror", list.getCompound(0).getString("type"));
@@ -77,7 +77,7 @@ class ModifierLimitsTest {
 	void sanitizeDropsAMalformedOffsetAndCapsTheCount() {
 		CompoundTag bad = array(1, 1000000, true);
 		bad.putIntArray("offset", new int[1000]);
-		CompoundTag tag = ModifierLimits.sanitize(modifiers(bad), 8, 16);
+		CompoundTag tag = ModifierLimits.sanitize(modifiers(bad), 8, 16, 8);
 		CompoundTag out = tag.getList(ModifierLimits.LIST_KEY, 10).getCompound(0);
 		assertEquals(false, out.contains("offset"));
 		assertEquals(8, out.getInt("count"));

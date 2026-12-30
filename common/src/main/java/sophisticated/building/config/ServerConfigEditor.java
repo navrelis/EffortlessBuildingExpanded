@@ -210,7 +210,7 @@ public final class ServerConfigEditor {
     }
 
     /** Tells every player the new values: the power level limits, the server config (Fabric; the other loaders sync it themselves) and the Server Settings data. */
-    private static void onChanged(MinecraftServer server) {
+    public static void onChanged(MinecraftServer server) {
         Services.CONFIG.syncServerConfig(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Services.NETWORK.sendToPlayer(player, CommonConfigSyncPacket.fromCurrent());

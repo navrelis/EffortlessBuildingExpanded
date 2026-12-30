@@ -1,5 +1,6 @@
 package sophisticated.building.item.upgrade;
 
+import sophisticated.building.CommonConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -19,12 +20,7 @@ import java.util.List;
 /**
  * Building Upgrade item that can be placed in a backpack's upgrade slot.
  * Each tier allows placing more blocks at once when using effortless building.
- * 
- * Tier 1: 32 blocks max
- * Tier 2: 64 blocks max
- * Tier 3: 128 blocks max
- * Tier 4: 256 blocks max
- * Omega: 2048 blocks max
+ * The block limits are CommonConfig.buildingUpgrades.
  */
 public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper> {
     
@@ -33,19 +29,16 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     public static final UpgradeType<BuildingUpgradeWrapper> TYPE = new UpgradeType<>(BuildingUpgradeWrapper::new);
     
     private final int tier;
-    private final int maxBlocks;
     
     /**
      * Creates a new Building Upgrade item.
      * @param tier The upgrade tier (1-4, or 5 for omega)
-     * @param maxBlocks Maximum blocks that can be placed at once with this upgrade
      */
-    public BuildingUpgradeItem(int tier, int maxBlocks) {
+    public BuildingUpgradeItem(int tier) {
         // Sophisticated Backpacks 1.16.3 creates every upgrade item in its own creative tab (no-arg constructor); the
         // tab is moved to this mod's in allowdedIn / getCreativeTabs below
         super();
         this.tier = tier;
-        this.maxBlocks = maxBlocks;
     }
     
     public int getTier() {
@@ -53,7 +46,7 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     }
     
     public int getMaxBlocks() {
-        return maxBlocks;
+        return CommonConfig.buildingUpgrades.tier(tier).get();
     }
     
     // Listed in this mod's creative tab (and the search tab) only, like the other items of the mod
@@ -74,7 +67,8 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.building_upgrade.tooltip", maxBlocks)
+        tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.building_upgrade.tooltip",
+                CommonConfig.clientValue(CommonConfig.buildingUpgrades.tier(tier)))
                 .withStyle(ChatFormatting.GRAY));
         if (tier == 5) { // Omega tier
             tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.building_upgrade.omega_tooltip")

@@ -16,8 +16,8 @@ import sophisticated.building.platform.services.IBackpackIntegration;
 public final class BackpackIntegration implements IBackpackIntegration {
 
     @Override
-    public Item createBuildingUpgrade(int tier, int maxBlocks) {
-        return SophisticatedBackpacksIntegration.createBuildingUpgrade(tier, maxBlocks);
+    public Item createBuildingUpgrade(int tier) {
+        return SophisticatedBackpacksIntegration.createBuildingUpgrade(tier);
     }
 
     @Override

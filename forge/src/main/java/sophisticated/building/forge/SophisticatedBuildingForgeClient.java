@@ -2,6 +2,8 @@ package sophisticated.building.forge;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.network.FMLHandshakeMessages;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -53,6 +55,12 @@ public class SophisticatedBuildingForgeClient {
         for (KeyMapping keyBinding : ClientEvents.keyBindings) {
             ClientRegistry.registerKeyBinding(keyBinding);
         }
+    }
+
+    /** The server's config file after it changed; the host of the world already has it. */
+    public static void applyServerConfig(byte[] toml) {
+        // Forge's handler of the login sync (it does not read the context)
+        ConfigTracker.INSTANCE.receiveSyncedConfig(new FMLHandshakeMessages.S2CConfigData(SophisticatedBuilding.MODID + "-server.toml", toml), null);
     }
 
     /** The local player, the context player of clientbound payloads (kept here so a server never loads client classes). */
