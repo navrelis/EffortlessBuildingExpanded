@@ -86,4 +86,9 @@ public final class ForgeSmokeServerTests {
     public static void server_legacy_ids(GameTestHelper helper) {
         ServerScenarios.server_legacy_ids(helper);
     }
+
+    @GameTest(template = "smoketest_empty", batch = "smoke_config", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
+    public static void sb_tier_config(GameTestHelper helper) {
+        ServerScenarios.sb_tier_config(helper);
+    }
 }

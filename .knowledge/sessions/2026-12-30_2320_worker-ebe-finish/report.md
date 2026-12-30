@@ -1,0 +1,24 @@
+# ebe-finish: issue 9, config options (mc/1.20.1)
+
+- Fix is 55b60043 (previous worker); reviewed here, no code change needed. Tested as committed; temporary test probes reverted.
+- Causes: default preset `balanced` overrode the governed options; Forge live edits never reached players; Fabric did not reload common; upgrade tiers hardcoded.
+- M1.1: PL = attachment/PowerLevel + AttachmentHandler, SBP = systems/ServerBlockPlacer. (P) = was ignored by the old default preset; now read, preset default is `custom`.
+  - Common Reach/MaxBlocksPlacedAtOnce/MaxBlocksPerAxis/MaxMirrorRadius: creative (always worked), level0-3 (P): PL.
+  - Common BuildingUpgrades maxBlocksTier1-4, Omega (new, were hardcoded): item/upgrade/BuildingUpgradeItem.getMaxBlocks.
+  - Server Preset.preset: config/PresetValue, ConfigMigration. Validation allowInSurvival/useWhitelist/whitelist: SBP:643-646; maxBlocksPlacedAtOnce: SBP:724,751; maxRequestsPerSecond: SBP:76.
+  - Server Validation.maxModifiers (new): ModifierSettingsPacket, BuildRequests, SBP. Admin.configPermissionLevel: config/ServerConfigEditor:77.
+  - Server Memory undoStackSize: systems/UndoRedo:81 (needs world restart); maxBlocksPerTick: LargeBuilds, SBP; maxUndoBlocks: UndoRedo:130.
+  - Server SurvivalBreaking enabled: PL, SBP:256; stopBeforeToolBreaks: BreakToolHelper:259; maxDelayTicks: SBP:159,279; exhaustionPerBlock: BalancedBreaking:67.
+  - Server SurvivalReplace.enabled (P): PL, SBP:130. BalancedBreaking2 enabled, upgradeReductionPercentPerTier: BalancedBreaking; durability, exhaustion, minFoodLevel (P): same.
+  - Server BreakPacing ticksPerUnit, maxSeconds, maxBlocksPerTickPerJob, maxBlocksPerTickServer (P): ProgressiveBreak; tool reduction x2 (P): BreakToolHelper:301-302.
+  - Client Visuals, Performance, Gameplay, Wheel: render/BlockPreviews, gui/PlayerSettingsGui, AllIcons, RadialMenu (were not affected).
+- M1.2: Forge dedicated server + muted unfocused client, files edited while running: creative blocks at once 12->5->0->7->25; client set size = blocks placed each time (fresh world).
+  - Client also received tier1=77 and preset casual/custom live. Fabric: no live reload, restart needed (not tested with a dedicated server).
+  - Limit (Forge itself): only in-place saves are seen. Rename-style saves (sed -i) were not picked up; truncate-then-write once let Forge read a half file and reset it (backup .bak kept).
+- M1.3: new BuildingUpgrades tiers 32/64/128/256/2048 (0-1000000), Validation.maxModifiers 8 (0-64); defaults = old behaviour. Undo/reach/block limits already existed. Smoke sb.tier_config.
+- M1.4: live `-3` -> 0, huge/negative at start clamped to range, broken TOML while running kept old values and the next fix applied; ConfigSpecTest (Fabric) green.
+- M1.5: e2e with configVersion 7 files: preset balanced->custom, hand edit reachLevel1=20 and undoStackSize=70 kept, old defaults 0/16 -> 8/32, missing keys added. ConfigMigrationTest.
+  - Client config holds no limits; server reads only its own common/server files (HostilePacket game tests).
+- Tests: `fabric gradlew build runGametest` 324 unit, 107 game tests, 0 failed; `runSmokeServer` Fabric 16 passed 1 skipped (expected), Forge 16 passed; `forge gradlew build` 300 unit, 0 failed.
+- Background tasks: all stopped or finished.
+- Open: HelloPacket.PROTOCOL not raised for the new Forge message; an older 7.1.2 client would log an unknown packet on a live change. No changelog entry (release step).
