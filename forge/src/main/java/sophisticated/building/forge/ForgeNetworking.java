@@ -61,6 +61,11 @@ public final class ForgeNetworking {
 			}
 		}
 
+		toClient.add(ServerConfigData.TYPE, ServerConfigData.CODEC, (data, context) -> {
+			context.enqueueWork(() -> SophisticatedBuildingForgeClient.applyServerConfig(data.toml()));
+			context.setPacketHandled(true);
+		});
+
 		// The flows share one builder: building any of them builds the channel with every payload.
 		channel = bidirectional.build();
 	}
@@ -114,5 +119,16 @@ public final class ForgeNetworking {
 			});
 			context.setPacketHandled(true);
 		};
+	}
+	/** The server config file, after it changed while the game runs; Forge only sends it at login. */
+	public record ServerConfigData(byte[] toml) implements CustomPacketPayload {
+		public static final Type<ServerConfigData> TYPE = new Type<>(SophisticatedBuilding.asResource("server_config"));
+		private static final StreamCodec<RegistryFriendlyByteBuf, ServerConfigData> CODEC =
+				StreamCodec.of((buf, data) -> buf.writeByteArray(data.toml()), buf -> new ServerConfigData(buf.readByteArray()));
+
+		@Override
+		public Type<ServerConfigData> type() {
+			return TYPE;
+		}
 	}
 }

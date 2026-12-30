@@ -39,6 +39,7 @@ public final class SmokeServerTests {
             functions.put("sb_upgrade_supplies_blocks", ServerScenarios::sb_upgrade_supplies_blocks);
             functions.put("sb_disabled_upgrade_ignored", ServerScenarios::sb_disabled_upgrade_ignored);
             functions.put("sb_tier_cap", ServerScenarios::sb_tier_cap);
+            functions.put("sb_tier_config", ServerScenarios::sb_tier_config);
             functions.put("sb_tool_swapper_tools", ServerScenarios::sb_tool_swapper_tools);
             functions.put("sb_worn_backpack_chest", ServerScenarios::sb_worn_backpack_chest);
             functions.put("sb_worn_backpack", ServerScenarios::sb_worn_backpack);
