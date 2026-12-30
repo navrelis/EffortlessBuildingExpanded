@@ -106,7 +106,7 @@ public class ServerConfigEditGameTest {
     public void presetIsSetByCommandAndSwitchesTheLimits(ServerTestHelper helper) {
         try (Snapshot snapshot = new Snapshot()) {
             //Earlier tests may leave the preset on custom (ConfigScope.baseline): set the default here
-            expectEquals(helper, "default preset", "balanced", fabricValue(ServerConfig.preset.preset).getDefault());
+            expectEquals(helper, "default preset", "custom", fabricValue(ServerConfig.preset.preset).getDefault());
             fabricValue(ServerConfig.preset.preset).set("balanced");
             expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebe config set Preset.preset hardcore"));
@@ -120,7 +120,7 @@ public class ServerConfigEditGameTest {
             expectEquals(helper, "unknown preset", 0, run(helper, 4, "ebe config set Preset.preset nightmare"));
             expectEquals(helper, "preset after the refused one", "casual", value("Preset.preset"));
             expectEquals(helper, "reset", 1, run(helper, 4, "ebe config reset Preset.preset"));
-            expectEquals(helper, "reset preset", "balanced", value("Preset.preset"));
+            expectEquals(helper, "reset preset", "custom", value("Preset.preset"));
         }
         helper.succeed();
     }

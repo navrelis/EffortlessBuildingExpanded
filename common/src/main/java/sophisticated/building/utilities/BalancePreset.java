@@ -9,14 +9,14 @@ import java.util.Locale;
 public enum BalancePreset {
     /** Every level has the limits of level 3, no upgrades needed; vanilla hunger and tool wear. */
     CASUAL(limits(48, 2048, 64, 128), limits(48, 2048, 64, 128), limits(48, 2048, 64, 128), limits(48, 2048, 64, 128), 1.0, 0.005, 0, true, 0.15, 20),
-    /** The defaults. */
+    /** The values every option has by default. */
     BALANCED(limits(8, 256, 16, 32), limits(16, 512, 32, 64), limits(32, 1024, 48, 96), limits(48, 2048, 64, 128), 1.5, 0.01, 6, true, 0.6, 60),
     /** The limits and prices of 6.0: level 0 has vanilla reach, 128 blocks and 8 per axis. */
     HARDCORE(limits(0, 128, 8, 16), limits(8, 256, 16, 32), limits(16, 512, 24, 48), limits(32, 2048, 32, 64), 3.0, 0.03, 10, false, 1.2, 120),
     /** Every option is read from its own key. */
     CUSTOM(null, null, null, null, 0, 0, 0, false, 0, 0);
 
-    public static final String DEFAULT_NAME = "balanced";
+    public static final String DEFAULT_NAME = "custom";
 
     /** Reach, blocks per operation, blocks per axis, mirror radius of one power level. */
     private static final class Limits {
@@ -124,13 +124,13 @@ public enum BalancePreset {
         }
     }
 
-    /** The preset of a config name; unknown names count as the default. */
+    /** The preset of a config name; unknown names count as the default, custom. */
     public static BalancePreset byName(String name) {
         if (name != null) {
             for (BalancePreset preset : values()) {
                 if (preset.id().equals(name.toLowerCase(Locale.ROOT))) return preset;
             }
         }
-        return BALANCED;
+        return CUSTOM;
     }
 }

@@ -77,6 +77,7 @@ public final class SmokeServer {
             add(tests, "sb_upgrade_supplies_blocks", ServerScenarios::sb_upgrade_supplies_blocks);
             add(tests, "sb_disabled_upgrade_ignored", ServerScenarios::sb_disabled_upgrade_ignored);
             add(tests, "sb_tier_cap", ServerScenarios::sb_tier_cap);
+            add(tests, "sb_tier_config", ServerScenarios::sb_tier_config);
             add(tests, "sb_tool_swapper_tools", ServerScenarios::sb_tool_swapper_tools);
             add(tests, "sb_worn_backpack_chest", ServerScenarios::sb_worn_backpack_chest);
             add(tests, "sb_worn_backpack", ServerScenarios::sb_worn_backpack);

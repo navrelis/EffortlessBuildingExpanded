@@ -23,7 +23,7 @@ public interface IBackpackIntegration {
 
     /** The Building Upgrade item for one tier, or null to register the plain placeholder item. */
     @Nullable
-    default Item createBuildingUpgrade(int tier, int maxBlocks) {
+    default Item createBuildingUpgrade(int tier) {
         return null;
     }
 

@@ -26,8 +26,6 @@ public final class ModifierLimits {
     private ModifierLimits() {
     }
 
-    /** Most modifiers a player may store (the modifier screen has no limit of its own, a handful is already a lot). */
-    public static final int MAX_MODIFIERS = 8;
     /** The summed reach of all modifiers is cut to this many times (blocks per axis + two mirror radii). */
     public static final int REACH_FACTOR = 4;
 
@@ -48,13 +46,13 @@ public final class ModifierLimits {
 
     /**
      * A copy of the modifier settings that only holds what the modifier screen can produce: at most
-     * {@link #MAX_MODIFIERS} modifiers of a known type, with their known keys only (an offset of exactly three
+     * {@code maxModifiers} modifiers of a known type, with their known keys only (an offset of exactly three
      * numbers), arrays and mirrors capped to the player's limits. For everything a client sends or the player data holds.
      */
-    public static CompoundTag sanitize(CompoundTag modifiers, int maxPerAxis, int maxMirrorRadius) {
+    public static CompoundTag sanitize(CompoundTag modifiers, int maxPerAxis, int maxMirrorRadius, int maxModifiers) {
         ListTag in = modifiers.getList(LIST_KEY, 10);
         ListTag out = new ListTag();
-        for (int i = 0; i < in.size() && out.size() < MAX_MODIFIERS; i++) {
+        for (int i = 0; i < in.size() && out.size() < maxModifiers; i++) {
             CompoundTag modifier = in.getCompound(i);
             Set<String> allowed = KEYS.get(modifier.getString("type"));
             if (allowed == null) continue;

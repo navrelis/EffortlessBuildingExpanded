@@ -1,5 +1,6 @@
 package sophisticated.building.forge;
 
+import net.minecraftforge.fml.network.NetworkDirection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -45,6 +46,17 @@ public final class ForgeNetworking {
 				.decoder(Message::read)
 				.consumer(ForgeNetworking::handle)
 				.add();
+		CHANNEL.messageBuilder(ServerConfigData.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+				.encoder((data, buf) -> buf.writeByteArray(data.toml()))
+				.decoder(buf -> new ServerConfigData(buf.readByteArray()))
+				.consumer(ForgeNetworking::handleServerConfig)
+				.add();
+	}
+
+	private static void handleServerConfig(ServerConfigData data, Supplier<NetworkEvent.Context> contextSupplier) {
+		NetworkEvent.Context context = contextSupplier.get();
+		context.enqueueWork(() -> SophisticatedBuildingForgeClient.applyServerConfig(data.toml()));
+		context.setPacketHandled(true);
 	}
 
 	private static Optional<PacketHandler.Payload<?>> find(Iterable<PacketHandler.Payload<?>> payloads, ResourceLocation id) {
@@ -82,6 +94,19 @@ public final class ForgeNetworking {
 	@SuppressWarnings("unchecked")
 	private static <T extends ModPayload> void accept(PacketHandler.Payload<T> payload, ModPayload packet, Player player) {
 		payload.handler().accept((T) packet, player);
+	}
+
+	/** The server config file, after it changed while the game runs; Forge only sends it at login. */
+	public static final class ServerConfigData {
+		private final byte[] toml;
+
+		public ServerConfigData(byte[] toml) {
+			this.toml = toml;
+		}
+
+		public byte[] toml() {
+			return toml;
+		}
 	}
 
 	/** One payload on the wire: its id, then its body. */

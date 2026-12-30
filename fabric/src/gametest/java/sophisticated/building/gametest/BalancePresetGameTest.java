@@ -14,6 +14,11 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import sophisticated.building.CommonConfig;
 import sophisticated.building.ServerConfig;
+import sophisticated.building.config.ConfigMigration;
+import sophisticated.building.config.ConfigValue;
+import sophisticated.building.config.PresetValue;
+import sophisticated.building.config.ConfigMigration;
+import sophisticated.building.config.PresetValue;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.item.WeightedRandomizerBagItem;
 
@@ -108,8 +113,41 @@ public class BalancePresetGameTest {
     }
 
     @ServerTest
+    public void upgradingFrom7xDropsTheIgnoredOldDefaultsAndKeepsEdits(ServerTestHelper helper) {
+        ConfigValue<Integer> version = ServerConfig.configVersion;
+        ConfigValue<Integer> commonVersion = CommonConfig.configVersion;
+        ConfigValue<Integer> reach = ((PresetValue<Integer>) CommonConfig.reach.level0).option();
+        ConfigValue<Integer> blocks = ((PresetValue<Integer>) CommonConfig.maxBlocksPlacedAtOnce.level0).option();
+        ConfigValue<Boolean> replace = ((PresetValue<Boolean>) ServerConfig.survivalReplace.enabled).option();
+        String preset = ServerConfig.preset.preset.get();
+        int oldServer = version.get(), oldCommon = commonVersion.get();
+        try {
+            ServerConfig.preset.preset.set("balanced");
+            version.set(7);
+            commonVersion.set(7);
+            reach.set(0); // the 6.0 default
+            blocks.set(300); // an edit the preset ignored
+            replace.set(false); // the 6.0 default
+            ConfigMigration.onServerStopped();
+            ConfigMigration.run();
+            expectEquals(helper, "preset", "custom", ServerConfig.preset.preset.get());
+            expectEquals(helper, "old default", 8, CommonConfig.reach.level0.get());
+            expectEquals(helper, "edit", 300, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            expectEquals(helper, "replace", true, ServerConfig.survivalReplace.enabled.get());
+        } finally {
+            reach.set(reach.getDefault());
+            blocks.set(blocks.getDefault());
+            replace.set(replace.getDefault());
+            ServerConfig.preset.preset.set(preset);
+            version.set(oldServer);
+            commonVersion.set(oldCommon);
+        }
+        helper.succeed();
+    }
+
+    @ServerTest
     public void defaultsAreTheBalancedPreset(ServerTestHelper helper) {
-        expectEquals(helper, "preset", "balanced", ServerConfig.preset.preset.getDefault());
+        expectEquals(helper, "preset", "custom", ServerConfig.preset.preset.getDefault());
         expectEquals(helper, "level 0 reach", 8, CommonConfig.reach.level0.getDefault());
         expectEquals(helper, "level 3 blocks", 2048, CommonConfig.maxBlocksPlacedAtOnce.level3.getDefault());
         expectEquals(helper, "level 0 per axis", 16, CommonConfig.maxBlocksPerAxis.level0.getDefault());
