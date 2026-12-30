@@ -1,5 +1,6 @@
 package sophisticated.building.systems;
 
+import sophisticated.building.ServerConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -197,7 +198,7 @@ public final class BuildRequests {
 
 		BuildModifiers modifiers = new BuildModifiers();
 		modifiers.deserializeNBT(ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY),
-				axisLimit, AttachmentHandler.getMaxMirrorRadius(player, false)));
+				axisLimit, AttachmentHandler.getMaxMirrorRadius(player, false), ServerConfig.validation.maxModifiers.get()));
 		modifiers.findCoordinates(blocks, axisLimit);
 		return blocks;
 	}

@@ -1,6 +1,8 @@
 package sophisticated.building.forge;
 
 import net.minecraft.client.Minecraft;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.ClientRegistry;
@@ -48,6 +50,14 @@ public class SophisticatedBuildingForgeClient {
         // Register keybindings for mod controls
         for (var keyBinding : ClientEvents.keyBindings) {
             ClientRegistry.registerKeyBinding(keyBinding);
+        }
+    }
+
+    /** The server's config file after it changed; the host of the world already has it. */
+    public static void applyServerConfig(byte[] toml) {
+        ModConfig config = ConfigTracker.INSTANCE.fileMap().get(SophisticatedBuilding.MODID + "-server.toml");
+        if (config != null && !Minecraft.getInstance().isLocalServer()) {
+            config.acceptSyncedConfig(toml);
         }
     }
 
