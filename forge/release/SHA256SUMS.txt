@@ -1,1 +1,1 @@
-a1a086cc0bc65090413102401f0ae9a566e828dbe3a9f26338402b3e6a07efaa  effortlessbuildingexpanded-forge-26.1.2-7.1.2.jar
+7c1fa7158a851df078f738888a3ce867f1dd7635f18cc10ae416841743633ba9  effortlessbuildingexpanded-forge-26.1.2-7.2.0.jar
