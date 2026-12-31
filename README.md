@@ -53,7 +53,7 @@ smoke-tests every version branch and loader.
 ## Support matrix
 
 One row per jar. Each branch builds its jars from its loader folders and keeps them in `<folder>/release/`. Jar names
-are `effortlessbuildingexpanded-<loader>-<minecraft>-<mod version>.jar` (for example 7.1.2; 6.x
+are `effortlessbuildingexpanded-<loader>-<minecraft>-<mod version>.jar` (for example 7.2.0; 6.x
 `effortlessbuildingremastered-...`, up to 5.2.0 `sophisticatedbuilding-...`). The Minecraft range, the minimum loader version and the
 optional Sophisticated Backpacks (SB) range are the ones declared in the jar's metadata (`fabric.mod.json`,
 `META-INF/mods.toml` or `META-INF/neoforge.mods.toml`). Every declared version was run with the in-game smoke harness

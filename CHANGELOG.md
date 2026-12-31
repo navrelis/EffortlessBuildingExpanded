@@ -8,6 +8,29 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
+## 7.2.0 — Config options take effect
+
+Every jar of every Minecraft version and loader is now 7.2.0.
+
+### Fixes
+
+* Editing the config works (issue #9). The default preset `balanced` overrode every option it governs, so changing them
+  did nothing. The default of `Preset.preset` is now `custom`, where each option counts and whose defaults are the
+  balanced values.
+* Old config files are migrated once: the preset `balanced` becomes `custom`, values still at an old default move to the
+  current default, and values edited by hand are kept and now count. Other presets stay as they are.
+* A server config edited while the server runs now reaches the connected players on Forge, and on NeoForge 1.20.4, 1.21.1
+  and 1.21.4 (NeoForge 1.21.5 and newer already did this).
+* Forge: a config file that is not valid TOML no longer stops the game; it is renamed to `.bak` and a new one with the
+  defaults is written.
+* Fabric: edits of the common config are read at the next server or world start, like those of the server config.
+
+### New options
+
+* `BuildingUpgrades.maxBlocksTier1` to `maxBlocksTier4` and `maxBlocksOmega` (common config): the blocks per
+  Sophisticated Backpacks Building Upgrade, default 32, 64, 128, 256 and 2048 as before.
+* `Validation.maxModifiers` (server config): the number of modifiers, default 8 as before.
+
 ## 7.1.2 — Minecraft 26.4.1
 
 * New: Minecraft 26.4.1 (Fabric, NeoForge, Forge), branch `mc/26.4.1`, with the Sophisticated Backpacks integration on NeoForge.
