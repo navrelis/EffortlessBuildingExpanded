@@ -571,7 +571,7 @@ Sophisticated Backpacks (compile-only), so only the runtime changes (not on 26.4
 of the build altogether, see above). On the hub,
 `scripts/test-all-versions.ps1 -SmokeTasks runSmokeServerNoSb` runs it for every loader folder with the integration.
 
-## 26.4.1 (7.1.2)
+## 26.4.1 (7.2.0)
 
 `scripts/test-all-versions.ps1 -Mc 26.4.1`: 13 stage results pass (NeoForge with Sophisticated Backpacks), 5 n/a. Unit tests Fabric 323 / NeoForge 301 / Forge 300, Fabric GameTests
 107, `runSmokeServer` 9 / 18 / 15 checks, `runSmokeClient` 21 / 29 / 29 checks (Fabric / NeoForge / Forge). On NeoForge the `sb.*` checks run; only `sb.worn_backpack` is skipped (no Curios back slot).
